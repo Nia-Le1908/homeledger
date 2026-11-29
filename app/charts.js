@@ -1,93 +1,69 @@
-'use strict';
-/* HomeLedger charts — small inline-SVG bars. Text lives in HTML around
-   the SVG so it stays crisp; the SVG draws only the bar itself. Amounts
-   are always labelled with words, never by colour alone. */
+// HomeLedger — SVG charts and the small inline symbols used across views.
+// One job: draw the bars and icons. Every number comes from the caller, which
+// reads it from the store, so a chart can never disagree with a table.
 
-var HLCharts = (function () {
-  var GREEN = '#1d5c33';
-  var AMBER = '#b45309';
-  var OVER = '#8c2f1b';
-  var TRACK = '#e7dfcd';
+import { fmtCompact } from './store.js';
 
-  function esc(s) {
-    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  }
+// A vertical bar chart: three monthly totals with a value label on each bar.
+// `bars` is [{ label, sub, value, color, note }]. Values use the compact
+// ₫35M form only because axis labels have no room for full figures.
+export function verticalBars(bars, { width = 560, height = 240 } = {}) {
+  const max = Math.max(...bars.map((b) => b.value), 1);
+  const padTop = 34;
+  const padBottom = 46;
+  const plotH = height - padTop - padBottom;
+  const gap = 26;
+  const bw = (width - gap * (bars.length + 1)) / bars.length;
+  const y = (v) => padTop + plotH * (1 - v / max);
+  const parts = [];
+  parts.push(`<svg viewBox="0 0 ${width} ${height}" width="100%" role="img" aria-label="Monthly totals chart">`);
+  // baseline
+  parts.push(`<line x1="0" y1="${padTop + plotH}" x2="${width}" y2="${padTop + plotH}" stroke="#ddd3c0" stroke-width="1"/>`);
+  bars.forEach((b, i) => {
+    const x = gap + i * (bw + gap);
+    const top = y(b.value);
+    const h = Math.max(2, padTop + plotH - top);
+    parts.push(`<rect x="${x.toFixed(1)}" y="${top.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="6" fill="${b.color}"/>`);
+    parts.push(`<text x="${(x + bw / 2).toFixed(1)}" y="${(top - 8).toFixed(1)}" text-anchor="middle" font-size="15" font-weight="700" fill="#26221c">${fmtCompact(b.value)}</text>`);
+    parts.push(`<text x="${(x + bw / 2).toFixed(1)}" y="${(padTop + plotH + 20).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="600" fill="#26221c">${b.label}</text>`);
+    if (b.sub) {
+      parts.push(`<text x="${(x + bw / 2).toFixed(1)}" y="${(padTop + plotH + 38).toFixed(1)}" text-anchor="middle" font-size="11.5" fill="#6f6a5e">${b.sub}</text>`);
+    }
+    if (b.note) {
+      parts.push(`<text x="${(x + bw / 2).toFixed(1)}" y="${(top - 26).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="600" fill="#b3372e">${b.note}</text>`);
+    }
+  });
+  parts.push('</svg>');
+  return parts.join('');
+}
 
-  /* One horizontal bar: a track with a fill proportional to value/max.
-     state: 'ok' | 'near' (>=85% of the limit) | 'over' (past the limit).
-     The state is always written out in words next to the bar as well. */
-  function bar(value, max, state) {
-    var ratio = max > 0 ? Math.min(value / max, 1) : 0;
-    var colour = state === 'over' ? OVER : state === 'near' ? AMBER : GREEN;
-    var w = Math.max(ratio * 100, value > 0 ? 1.5 : 0);
-    return '<svg class="bar" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">' +
-      '<rect x="0" y="0" width="100" height="10" rx="2" fill="' + TRACK + '"/>' +
-      '<rect x="0" y="0" width="' + w.toFixed(1) + '" height="10" rx="2" fill="' + colour + '"/>' +
-      '</svg>';
-  }
+// Small category glyphs, drawn in the category's own color. Simple geometric
+// shapes, one per category, used identically in every view.
+const ICON_PATHS = {
+  groceries: '<path d="M4 9h16l-1.5 10h-13L4 9z"/><path d="M8 9V6a4 4 0 0 1 8 0v3"/>',
+  rent: '<path d="M3 11l9-7 9 7v9h-6v-6h-6v6H3v-9z"/>',
+  transport: '<rect x="4" y="4" width="16" height="12" rx="2"/><circle cx="8" cy="18" r="1.8"/><circle cx="16" cy="18" r="1.8"/><path d="M4 11h16"/>',
+  dining: '<path d="M7 3v8a2 2 0 0 0 4 0V3M9 3v18M16 3c-2 1-3 3-3 6v3h3v9"/>',
+  health: '<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6V3z"/>',
+  entertainment: '<circle cx="12" cy="12" r="9"/><path d="M10 8.5l6 3.5-6 3.5z"/>',
+  kids: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5z"/><path d="M19 19H6a2 2 0 0 0-2 2"/><path d="M8 7h7M8 11h5"/>',
+  home: '<path d="M14 7l-1.5-2L14 3l1.5 2L14 7z"/><path d="M4 13l3-3 3 3M9 10v8M14 11l4 3v6h-8v-6"/>',
+  savings: '<circle cx="12" cy="12" r="9"/><path d="M12 6v12M15.5 9.5c-.7-1-2-1.5-3.5-1.5-2 0-3.5 1-3.5 2.5s1.2 2 3 2.3c2 .3 3.5 1 3.5 2.7 0 1.5-1.5 2.5-3.5 2.5-1.5 0-2.8-.5-3.5-1.5"/>',
+};
 
-  /* Plan-vs-actual row for one category: name, spent of limit, the bar,
-     and a right-hand figure (remaining, or the over amount with OVER). */
-  function planRow(row) {
-    var state = row.over > 0 ? 'over' : row.pctUsed >= 0.85 ? 'near' : 'ok';
-    var right = row.over > 0
-      ? '<span class="fig over">₫' + fmtNum(row.over) + ' over</span>'
-      : '<span class="fig">' + HLStore.fmt(row.limit - row.spent) + ' left</span>';
-    var tag = row.over > 0 ? ' <span class="tag over">OVER</span>'
-      : row.pctUsed >= 0.9 ? ' <span class="tag near">Near limit</span>' : '';
-    return '<div class="plan-row">' +
-      '<div class="plan-top"><span class="plan-name">' + esc(row.name) + tag + '</span>' +
-      '<span class="plan-nums">' + HLStore.fmt(row.spent) + ' <span class="dim">of ' + HLStore.fmt(row.limit) + '</span></span></div>' +
-      '<div class="plan-bar">' + bar(row.spent, row.limit, state) +
-      '<span class="plan-pct">' + HLStore.pct(row.pctUsed) + '%</span></div>' +
-      '<div class="plan-right">' + right + '</div>' +
-      '</div>';
-  }
+export function categoryIcon(catId, size = 18) {
+  const path = ICON_PATHS[catId] || '<circle cx="12" cy="12" r="8"/>';
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
+}
 
-  /* Three month columns (Sep / Oct / Nov) with value labels. November is
-     drawn with a hatch pattern note in the caption, never as a full bar. */
-  function monthColumns(months) {
-    var max = Math.max.apply(null, months.map(function (m) { return m.spent; }));
-    var cols = months.map(function (m) {
-      var h = max > 0 ? Math.round((m.spent / max) * 120) : 0;
-      var fill = m.partial ? 'url(#novhatch)' : GREEN;
-      return '<div class="mcol">' +
-        '<div class="mcol-val">' + HLStore.fmtCompact(m.spent) + '</div>' +
-        '<svg class="mcol-bar" viewBox="0 0 40 120" preserveAspectRatio="none" aria-hidden="true">' +
-        '<defs><pattern id="novhatch" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">' +
-        '<rect width="6" height="6" fill="' + GREEN + '"/><rect width="3" height="6" fill="#2e7a45"/></pattern></defs>' +
-        '<rect x="4" y="' + (120 - h) + '" width="32" height="' + h + '" rx="3" fill="' + fill + '"/>' +
-        '</svg>' +
-        '<div class="mcol-name">' + esc(m.short) + (m.partial ? ' *' : '') + '</div>' +
-        '<div class="mcol-note">' + (m.partial ? '1–26 Nov' : m.days + ' days') + '</div>' +
-        '</div>';
-    }).join('');
-    return '<div class="month-cols">' + cols + '</div>';
-  }
+// Goal symbols: shield (emergency), mountains (Da Lat), washing machine.
+const GOAL_PATHS = {
+  shield: '<path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/>',
+  mountains: '<path d="M3 19l5-8 4 5 3-4 6 7H3z"/><circle cx="17" cy="7" r="2"/>',
+  washer: '<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="14" r="4.5"/><path d="M8 7h4M16 7h1"/>',
+};
 
-  /* Breakdown row for the reports page: bar + amount + share, summing
-     to the period total shown above it. */
-  function shareRow(row, total) {
-    return '<div class="plan-row">' +
-      '<div class="plan-top"><span class="plan-name">' + esc(row.name) + '</span>' +
-      '<span class="plan-nums">' + HLStore.fmt(row.amount) + ' <span class="dim">· ' + HLStore.pct(row.share) + '%</span></span></div>' +
-      '<div class="plan-bar">' + bar(row.amount, total, 'ok') +
-      '<span class="plan-pct">' + HLStore.pct(row.share) + '%</span></div>' +
-      '</div>';
-  }
-
-  /* Slim progress bar for a goal card. */
-  function goalBar(pctUsed) {
-    var w = Math.max(Math.min(pctUsed, 1) * 100, pctUsed > 0 ? 2 : 0);
-    return '<svg class="bar" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">' +
-      '<rect x="0" y="0" width="100" height="10" rx="2" fill="' + TRACK + '"/>' +
-      '<rect x="0" y="0" width="' + w.toFixed(1) + '" height="10" rx="2" fill="' + AMBER + '"/>' +
-      '</svg>';
-  }
-
-  function fmtNum(n) {
-    return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-  }
-
-  return { bar: bar, planRow: planRow, monthColumns: monthColumns, shareRow: shareRow, goalBar: goalBar, esc: esc };
-})();
+export function goalIcon(icon, size = 22) {
+  const path = GOAL_PATHS[icon] || GOAL_PATHS.shield;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
+}

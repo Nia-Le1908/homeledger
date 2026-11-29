@@ -3,39 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HomeLedger — Nguyen family budget</title>
-<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAy0lEQVR4nO2XwQ2DMAwAHatr8OffaZA6A8MwAxLT9N8/g9BHFQmsgI0dbFXCTyvJnZMQ5ASFaF7PpZS3xjy+E81tEleBj0TQG05Z6A2nEsgNvDpSRPXrCN+B/xf4DFOcQIZbJNQCFKqVUAnswTQSpwU4yFkJ8Tugqa7tO3aMaAe05yuZxwpYPzNu/qGAFS5ZZ1egFpxbT3QJLTLcRQz/Fzy0E0uVuTxEteMWuAXCBRJATF8A8OuQwncAs4k3ODORJjzhAKQ7zuHZnn8BGLBRXrLYqnUAAAAASUVORK5CYII=
-bytes: 348">
+<title>HomeLedger — November plan</title>
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAsTAAALEwEAmpwYAAABPUlEQVRYhWNgQAJ6GZZielnWLbrZNud1s6y/6GXb/KcGBpmlm2V9Ti/bphlkBwM2oJtjE6qXbfOJWpbiwZ90s2xCsFn+jw6Ww/A/uCP0QMFOH5+jRYvNR4NcG1EGUJzT23K4I7Jtmhj0smwuDJgDsqzPMehlW38eKAeAop5hAC0HY4Yh4wDzQpf/duXeYGyQa4chDxKDyYPUUt0Bqw9v+A8D/k3RGPIgMRhYfnDtqAP+j0aBHi0T4asPr/8/e/scBYPE6JYICQGaO2DK5tn/G5Z2oGCQGN0c4D9aDjSNloTR9K8L9GiEGQaDAz4NlOWgljEDqBc0wI1Sm+YBdEDjwHVMsq0/GKfZi0C6Zlk2IfTumullWgeh9g+zbEJAiYIePsewHAZAfTVQd0kvy/osdTss1p9BZoLiHB7sUAAAsJ3IAiR0l98AAAAASUVORK5CYII=">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="top">
-  <div class="wrap top-in">
-    <a class="brand" href="#/">
-      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#1d5c33"/><path d="M8 17 16 9l8 8M11 15v8h10v-8" stroke="#f5eeda" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <span class="brand-name">HomeLedger</span>
-      <span class="brand-sub">Nguyen family · Hanoi</span>
-    </a>
-    <nav class="nav" aria-label="Sections">
-      <a href="#/">Dashboard</a>
-      <a href="#/transactions">Transactions</a>
-      <a href="#/budgets">Budgets</a>
-      <a href="#/goals">Goals</a>
-      <a href="#/reports">Reports</a>
+<header class="app-header">
+  <div class="header-inner">
+    <a class="wordmark" href="#/"><span class="wordmark-leaf" aria-hidden="true">❦</span> HomeLedger</a>
+    <span class="household">Nguyen family · Hanoi</span>
+    <nav class="main-nav" aria-label="Sections">
+      <a href="#/" data-route="dashboard">Dashboard</a>
+      <a href="#/transactions" data-route="transactions">Transactions</a>
+      <a href="#/budgets" data-route="budgets">Budgets</a>
+      <a href="#/goals" data-route="goals">Goals</a>
+      <a href="#/reports" data-route="reports">Reports</a>
     </nav>
   </div>
 </header>
-<main id="view" class="wrap"></main>
-<footer class="foot">
-  <div class="wrap foot-in">
-    <p>99 seeded transactions · Sep–Nov 2026 · VND · Edits are stored only in this browser. <button type="button" class="linklike" id="reset-demo">Reset demo data</button></p>
-    <p class="fine">HomeLedger is a household budget site. Spent means the 8 budgeted categories; savings transfers move money to a goal and are not spending.</p>
-  </div>
+<main id="view" class="page"></main>
+<footer class="app-footer">
+  <p>99 seeded transactions · Sep–Nov 2026 · VND · edits stored only in this browser. <button class="linklike" data-action="reset-data">Reset demo data</button></p>
 </footer>
-<script src="data.js"></script>
-<script src="store.js"></script>
-<script src="charts.js"></script>
-<script src="views.js"></script>
-<script src="main.js"></script>
+<script type="module" src="main.js"></script>
 </body>
 </html>

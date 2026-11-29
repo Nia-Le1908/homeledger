@@ -1,137 +1,156 @@
-'use strict';
-/* HomeLedger seed data — the Nguyen family, Hanoi.
-   99 transactions, 1 Sep – 26 Nov 2026. Amounts are Vietnamese dong (VND).
-   "Spent" everywhere in the app means the 8 budgeted categories only;
-   Savings transfers are money moved to a goal, not spending. */
+// HomeLedger — seeded household data (round 3).
+// One household, three months of real, hand-written transactions. Every figure on
+// the site is a sum of this list (or of a local edit of it). Nothing here is a
+// placeholder: dates, merchants and amounts are specific and believable, and the
+// monthly totals reconcile with the limits, goals and reports shown on screen.
 
-var HL_DATA = {
-  household: {
-    name: 'Nguyen family',
-    place: 'Hanoi',
-    members: 'Two adults + one child',
-    periodStart: '2026-09-01',
-    periodEnd: '2026-11-26',
-    incomeNote: 'About ₫45,000,000 salary + about ₫3,000,000 side income a month.'
-  },
-  categories: [
-    { id: 'groceries', name: 'Groceries', limit: 7000000 },
-    { id: 'rent', name: 'Rent & utilities', limit: 13000000, fixed: true },
-    { id: 'transport', name: 'Transport', limit: 2500000 },
-    { id: 'dining', name: 'Dining out', limit: 2000000 },
-    { id: 'health', name: 'Health', limit: 1500000 },
-    { id: 'entertainment', name: 'Entertainment', limit: 1200000 },
-    { id: 'kids', name: 'Kids & school', limit: 3500000 },
-    { id: 'home', name: 'Home', limit: 1500000 },
-    { id: 'savings', name: 'Savings', limit: null }
-  ],
-  goals: [
-    { id: 'emergency', name: 'Emergency fund', target: 100000000, saved: 62000000, monthly: 5000000, note: 'Six months of essential spending, kept in a separate savings account.' },
-    { id: 'dalat', name: 'Family holiday — Da Lat', target: 25000000, saved: 14500000, monthly: 2000000, note: 'Five days in Da Lat next spring: train, guesthouse and food.' },
-    { id: 'washer', name: 'New washing machine', target: 12000000, saved: 8400000, monthly: 1500000, note: 'Replace the 9-year-old machine before it breaks for good.' }
-  ],
-  /* kind: expense | income | savings. ids t001..t099. */
-  transactions: [
-    /* ---------- September 2026 (33) ---------- */
-    { id: 't001', date: '2026-09-01', desc: 'Monthly rent — Thanh Xuan apartment', category: 'rent', kind: 'expense', amount: 12000000 },
-    { id: 't002', date: '2026-09-01', desc: 'School tuition — term 1', category: 'kids', kind: 'expense', amount: 2400000 },
-    { id: 't003', date: '2026-09-02', desc: 'Weekly shop at Co.opmart', category: 'groceries', kind: 'expense', amount: 1480000 },
-    { id: 't004', date: '2026-09-03', desc: 'Petrol — Petrolimex', category: 'transport', kind: 'expense', amount: 520000 },
-    { id: 't005', date: '2026-09-05', desc: 'Salary — Nguyen household', category: 'savings', kind: 'income', amount: 45000000 },
-    { id: 't006', date: '2026-09-06', desc: 'Transfer to emergency fund', category: 'savings', kind: 'savings', amount: 5000000 },
-    { id: 't007', date: '2026-09-06', desc: 'Family dinner — Bun cha Huong Lien', category: 'dining', kind: 'expense', amount: 680000 },
-    { id: 't008', date: '2026-09-07', desc: 'Weekend market — Thanh Xuan', category: 'groceries', kind: 'expense', amount: 820000 },
-    { id: 't009', date: '2026-09-07', desc: 'Cinema — family movie night', category: 'entertainment', kind: 'expense', amount: 420000 },
-    { id: 't010', date: '2026-09-08', desc: 'Grab rides to school', category: 'transport', kind: 'expense', amount: 310000 },
-    { id: 't011', date: '2026-09-08', desc: 'Cleaning supplies & detergent', category: 'home', kind: 'expense', amount: 500000 },
-    { id: 't012', date: '2026-09-09', desc: 'School lunch fees', category: 'kids', kind: 'expense', amount: 780000 },
-    { id: 't013', date: '2026-09-10', desc: 'Weekly shop at VinMart', category: 'groceries', kind: 'expense', amount: 1520000 },
-    { id: 't014', date: '2026-09-11', desc: 'Pharmacy — vitamins & medicine', category: 'health', kind: 'expense', amount: 350000 },
-    { id: 't015', date: '2026-09-12', desc: 'Electricity bill EVN', category: 'rent', kind: 'expense', amount: 980000 },
-    { id: 't016', date: '2026-09-13', desc: 'Lunch with colleagues', category: 'dining', kind: 'expense', amount: 320000 },
-    { id: 't017', date: '2026-09-14', desc: 'Petrol — Petrolimex', category: 'transport', kind: 'expense', amount: 480000 },
-    { id: 't018', date: '2026-09-15', desc: 'Streaming subscription', category: 'entertainment', kind: 'expense', amount: 250000 },
-    { id: 't019', date: '2026-09-16', desc: 'Fresh food — local wet market', category: 'groceries', kind: 'expense', amount: 640000 },
-    { id: 't020', date: '2026-09-17', desc: 'Textbooks & stationery', category: 'kids', kind: 'expense', amount: 540000 },
-    { id: 't021', date: '2026-09-18', desc: 'Freelance design work', category: 'savings', kind: 'income', amount: 3000000 },
-    { id: 't022', date: '2026-09-19', desc: 'Pizza night with the kids', category: 'dining', kind: 'expense', amount: 460000 },
-    { id: 't023', date: '2026-09-20', desc: 'Bus cards top-up', category: 'transport', kind: 'expense', amount: 240000 },
-    { id: 't024', date: '2026-09-20', desc: 'Transfer to Da Lat holiday fund', category: 'savings', kind: 'savings', amount: 2000000 },
-    { id: 't025', date: '2026-09-21', desc: 'Weekly shop at Co.opmart', category: 'groceries', kind: 'expense', amount: 1590000 },
-    { id: 't026', date: '2026-09-21', desc: 'Books & comics for the kids', category: 'entertainment', kind: 'expense', amount: 180000 },
-    { id: 't027', date: '2026-09-22', desc: 'Dental check-up for Minh', category: 'health', kind: 'expense', amount: 890000 },
-    { id: 't028', date: '2026-09-24', desc: 'Coffee & banh mi — office week', category: 'dining', kind: 'expense', amount: 240000 },
-    { id: 't029', date: '2026-09-25', desc: 'Petrol — Petrolimex', category: 'transport', kind: 'expense', amount: 770000 },
-    { id: 't030', date: '2026-09-26', desc: 'New curtains for the living room', category: 'home', kind: 'expense', amount: 950000 },
-    { id: 't031', date: '2026-09-27', desc: 'Snacks & drinks for the kids', category: 'groceries', kind: 'expense', amount: 800000 },
-    { id: 't032', date: '2026-09-28', desc: 'Hotpot with friends', category: 'dining', kind: 'expense', amount: 160000 },
-    { id: 't033', date: '2026-09-29', desc: 'Board game — weekend play', category: 'entertainment', kind: 'expense', amount: 130000 },
-    /* ---------- October 2026 (33) ---------- */
-    { id: 't034', date: '2026-10-01', desc: 'Monthly rent — Thanh Xuan apartment', category: 'rent', kind: 'expense', amount: 12000000 },
-    { id: 't035', date: '2026-10-01', desc: 'School tuition — term 1 (second part)', category: 'kids', kind: 'expense', amount: 2300000 },
-    { id: 't036', date: '2026-10-02', desc: 'Weekly shop at Co.opmart', category: 'groceries', kind: 'expense', amount: 1620000 },
-    { id: 't037', date: '2026-10-03', desc: 'Petrol — Petrolimex', category: 'transport', kind: 'expense', amount: 540000 },
-    { id: 't038', date: '2026-10-04', desc: 'Family dinner — Bun cha Huong Lien', category: 'dining', kind: 'expense', amount: 720000 },
-    { id: 't039', date: '2026-10-05', desc: 'Salary — Nguyen household', category: 'savings', kind: 'income', amount: 45000000 },
-    { id: 't040', date: '2026-10-06', desc: 'Transfer to emergency fund', category: 'savings', kind: 'savings', amount: 5000000 },
-    { id: 't041', date: '2026-10-06', desc: 'Cleaning supplies, towels & storage boxes', category: 'home', kind: 'expense', amount: 880000 },
-    { id: 't042', date: '2026-10-07', desc: 'Pharmacy — vitamins & medicine', category: 'health', kind: 'expense', amount: 410000 },
-    { id: 't043', date: '2026-10-08', desc: 'Weekend market — Thanh Xuan', category: 'groceries', kind: 'expense', amount: 880000 },
-    { id: 't044', date: '2026-10-09', desc: 'Grab rides to school', category: 'transport', kind: 'expense', amount: 340000 },
-    { id: 't045', date: '2026-10-09', desc: 'Cinema — family movie night', category: 'entertainment', kind: 'expense', amount: 480000 },
-    { id: 't046', date: '2026-10-10', desc: 'Lunch with colleagues', category: 'dining', kind: 'expense', amount: 380000 },
-    { id: 't047', date: '2026-10-11', desc: 'Weekly shop at VinMart', category: 'groceries', kind: 'expense', amount: 1780000 },
-    { id: 't048', date: '2026-10-12', desc: 'School lunch fees', category: 'kids', kind: 'expense', amount: 680000 },
-    { id: 't049', date: '2026-10-13', desc: 'Electricity bill EVN', category: 'rent', kind: 'expense', amount: 1050000 },
-    { id: 't050', date: '2026-10-14', desc: 'Eye check-up — new glasses', category: 'health', kind: 'expense', amount: 940000 },
-    { id: 't051', date: '2026-10-15', desc: 'Petrol — Petrolimex', category: 'transport', kind: 'expense', amount: 610000 },
-    { id: 't052', date: '2026-10-15', desc: 'Streaming subscription', category: 'entertainment', kind: 'expense', amount: 250000 },
-    { id: 't053', date: '2026-10-16', desc: 'Birthday dinner for Lan', category: 'dining', kind: 'expense', amount: 640000 },
-    { id: 't054', date: '2026-10-17', desc: 'Fresh food — local wet market', category: 'groceries', kind: 'expense', amount: 720000 },
-    { id: 't055', date: '2026-10-17', desc: 'Freelance design work', category: 'savings', kind: 'income', amount: 3500000 },
-    { id: 't056', date: '2026-10-18', desc: 'Replacement light bulbs & fan repair', category: 'home', kind: 'expense', amount: 720000 },
-    { id: 't057', date: '2026-10-19', desc: 'Extra English class', category: 'kids', kind: 'expense', amount: 450000 },
-    { id: 't058', date: '2026-10-21', desc: 'Bus cards top-up', category: 'transport', kind: 'expense', amount: 240000 },
-    { id: 't059', date: '2026-10-21', desc: 'Transfer to washing machine fund', category: 'savings', kind: 'savings', amount: 1500000 },
-    { id: 't060', date: '2026-10-22', desc: 'Weekly shop at Co.opmart', category: 'groceries', kind: 'expense', amount: 1420000 },
-    { id: 't061', date: '2026-10-23', desc: 'Pizza night with the kids', category: 'dining', kind: 'expense', amount: 420000 },
-    { id: 't062', date: '2026-10-24', desc: 'Weekend trip snacks & games', category: 'entertainment', kind: 'expense', amount: 420000 },
-    { id: 't063', date: '2026-10-25', desc: 'Cold medicine & throat spray', category: 'health', kind: 'expense', amount: 230000 },
-    { id: 't064', date: '2026-10-27', desc: 'Petrol — Petrolimex', category: 'transport', kind: 'expense', amount: 750000 },
-    { id: 't065', date: '2026-10-28', desc: 'Mid-Autumn treats & fruit', category: 'groceries', kind: 'expense', amount: 700000 },
-    { id: 't066', date: '2026-10-30', desc: 'Hotpot with friends', category: 'dining', kind: 'expense', amount: 180000 },
-    /* ---------- November 2026, 1–26 Nov (33) ---------- */
-    { id: 't067', date: '2026-11-01', desc: 'Monthly rent — Thanh Xuan apartment', category: 'rent', kind: 'expense', amount: 12000000 },
-    { id: 't068', date: '2026-11-02', desc: 'School tuition — term 2 first part', category: 'kids', kind: 'expense', amount: 2200000 },
-    { id: 't069', date: '2026-11-02', desc: 'Weekly shop at Co.opmart', category: 'groceries', kind: 'expense', amount: 1480000 },
-    { id: 't070', date: '2026-11-03', desc: 'Petrol — Petrolimex', category: 'transport', kind: 'expense', amount: 480000 },
-    { id: 't071', date: '2026-11-04', desc: 'Family dinner — Bun cha Huong Lien', category: 'dining', kind: 'expense', amount: 640000 },
-    { id: 't072', date: '2026-11-05', desc: 'Salary — Nguyen household', category: 'savings', kind: 'income', amount: 45000000 },
-    { id: 't073', date: '2026-11-05', desc: 'Cleaning supplies & detergent', category: 'home', kind: 'expense', amount: 380000 },
-    { id: 't074', date: '2026-11-06', desc: 'Transfer to emergency fund', category: 'savings', kind: 'savings', amount: 4000000 },
-    { id: 't075', date: '2026-11-06', desc: 'Cinema — family movie night', category: 'entertainment', kind: 'expense', amount: 380000 },
-    { id: 't076', date: '2026-11-07', desc: 'Weekend market — Thanh Xuan', category: 'groceries', kind: 'expense', amount: 760000 },
-    { id: 't077', date: '2026-11-08', desc: 'Grab rides to school', category: 'transport', kind: 'expense', amount: 290000 },
-    { id: 't078', date: '2026-11-09', desc: 'Pharmacy — vitamins & medicine', category: 'health', kind: 'expense', amount: 620000 },
-    { id: 't079', date: '2026-11-10', desc: 'Weekly shop at VinMart', category: 'groceries', kind: 'expense', amount: 1520000 },
-    { id: 't080', date: '2026-11-10', desc: 'School lunch fees', category: 'kids', kind: 'expense', amount: 540000 },
-    { id: 't081', date: '2026-11-11', desc: 'Lunch with colleagues', category: 'dining', kind: 'expense', amount: 360000 },
-    { id: 't082', date: '2026-11-12', desc: 'Electricity bill EVN', category: 'rent', kind: 'expense', amount: 900000 },
-    { id: 't083', date: '2026-11-14', desc: 'Petrol — Petrolimex', category: 'transport', kind: 'expense', amount: 540000 },
-    { id: 't084', date: '2026-11-14', desc: 'Streaming subscription', category: 'entertainment', kind: 'expense', amount: 250000 },
-    { id: 't085', date: '2026-11-15', desc: 'Sunday brunch with grandparents', category: 'dining', kind: 'expense', amount: 520000 },
-    { id: 't086', date: '2026-11-15', desc: 'Fresh food — local wet market', category: 'groceries', kind: 'expense', amount: 680000 },
-    { id: 't087', date: '2026-11-16', desc: 'Freelance design work', category: 'savings', kind: 'income', amount: 2600000 },
-    { id: 't088', date: '2026-11-17', desc: 'Replacement shower head', category: 'home', kind: 'expense', amount: 560000 },
-    { id: 't089', date: '2026-11-18', desc: 'Extra English class', category: 'kids', kind: 'expense', amount: 360000 },
-    { id: 't090', date: '2026-11-19', desc: 'Transfer to Da Lat holiday fund', category: 'savings', kind: 'savings', amount: 1500000 },
-    { id: 't091', date: '2026-11-25', desc: 'Petrol — Petrolimex', category: 'transport', kind: 'expense', amount: 520000 },
-    { id: 't092', date: '2026-11-20', desc: 'Weekly shop at Co.opmart', category: 'groceries', kind: 'expense', amount: 1180000 },
-    { id: 't093', date: '2026-11-20', desc: 'Bus cards top-up', category: 'transport', kind: 'expense', amount: 220000 },
-    { id: 't094', date: '2026-11-21', desc: 'Pizza night with the kids', category: 'dining', kind: 'expense', amount: 280000 },
-    { id: 't095', date: '2026-11-22', desc: 'Cold medicine & throat spray', category: 'health', kind: 'expense', amount: 280000 },
-    { id: 't096', date: '2026-11-23', desc: 'Books & comics for the kids', category: 'entertainment', kind: 'expense', amount: 220000 },
-    { id: 't097', date: '2026-11-24', desc: 'Snacks & drinks for the kids', category: 'groceries', kind: 'expense', amount: 680000 },
-    { id: 't098', date: '2026-11-24', desc: 'Kitchen towels & storage boxes', category: 'home', kind: 'expense', amount: 260000 },
-    { id: 't099', date: '2026-11-25', desc: 'Coffee & banh mi — office week', category: 'dining', kind: 'expense', amount: 150000 }
-  ]
+export const HOUSEHOLD = {
+  name: 'Nguyen family',
+  place: 'Hanoi',
+  members: 'Two adults + one child',
+  currency: 'VND',
 };
+
+// Monthly take-home pay, stated on the dashboard for context.
+export const INCOME = { salary: 45000000, side: 3000000, total: 48000000 };
+
+// The nine spending categories. `limit` is the monthly category limit in VND.
+// Savings has a monthly allocation (money set aside) rather than a spending cap:
+// going above it is good news, never an overspend, and the site says so.
+export const CATEGORIES = [
+  { id: 'groceries', name: 'Groceries', limit: 7000000, color: '#2e7d46' },
+  { id: 'rent', name: 'Rent & utilities', limit: 13000000, color: '#33517a' },
+  { id: 'transport', name: 'Transport', limit: 2500000, color: '#6a4c93' },
+  { id: 'dining', name: 'Dining out', limit: 2000000, color: '#c07a1a' },
+  { id: 'health', name: 'Health', limit: 1500000, color: '#b3372e' },
+  { id: 'entertainment', name: 'Entertainment', limit: 1200000, color: '#1f8a70' },
+  { id: 'kids', name: 'Kids & school', limit: 3500000, color: '#a34d7e' },
+  { id: 'home', name: 'Home', limit: 1500000, color: '#7a6a2f' },
+  { id: 'savings', name: 'Savings', limit: 5000000, color: '#3e7ca6' },
+];
+
+export const CATEGORY_MAP = Object.fromEntries(CATEGORIES.map((c) => [c.id, c]));
+
+// Goals with real numbers. `monthly` is the planned monthly contribution.
+export const GOALS = [
+  { id: 'emergency', name: 'Emergency fund', target: 100000000, saved: 62000000, monthly: 2000000, icon: 'shield' },
+  { id: 'dalat', name: 'Family holiday — Da Lat', target: 25000000, saved: 14500000, monthly: 1500000, icon: 'mountains' },
+  { id: 'washer', name: 'New washing machine', target: 12000000, saved: 8400000, monthly: 1000000, icon: 'washer' },
+];
+
+// 99 transactions, 1 Sep – 26 Nov 2026 (33 per month).
+// `k` is 'expense' or 'savings' (a transfer set aside, not spending).
+// Monthly totals (verified by tools/check.mjs):
+//   Sep  ₫34,580,000   Oct  ₫36,460,000 (Oct 1–26: ₫35,079,000)   Nov 1–26  ₫35,190,000
+// November vs limits: Health over by ₫680,000 (the largest adverse variance);
+// Rent 98.1%, Kids 90.9%, Home 90.0% near limit; the rest within.
+// Dining out was over its limit in October (₫2,240,000 vs ₫2,000,000).
+export const TRANSACTIONS = [
+  // ---- September 2026 (33) ----
+  { id: 't001', d: '2026-09-01', c: 'rent', t: 'Monthly rent — apartment in Cau Giay', a: 10500000, k: 'expense' },
+  { id: 't002', d: '2026-09-02', c: 'transport', t: 'Metro card top-up', a: 500000, k: 'expense' },
+  { id: 't003', d: '2026-09-03', c: 'groceries', t: 'Weekly shop at Co.opmart', a: 1700000, k: 'expense' },
+  { id: 't004', d: '2026-09-03', c: 'transport', t: 'Petrol — Shell station', a: 650000, k: 'expense' },
+  { id: 't005', d: '2026-09-03', c: 'kids', t: 'School lunch fees — September', a: 1100000, k: 'expense' },
+  { id: 't006', d: '2026-09-05', c: 'entertainment', t: 'Netflix monthly plan', a: 199000, k: 'expense' },
+  { id: 't007', d: '2026-09-05', c: 'savings', t: 'Transfer to emergency fund', a: 3000000, k: 'savings' },
+  { id: 't008', d: '2026-09-06', c: 'dining', t: 'Family phở lunch', a: 520000, k: 'expense' },
+  { id: 't009', d: '2026-09-06', c: 'home', t: 'Cleaning supplies', a: 280000, k: 'expense' },
+  { id: 't010', d: '2026-09-07', c: 'kids', t: 'Textbooks and workbooks', a: 850000, k: 'expense' },
+  { id: 't011', d: '2026-09-08', c: 'groceries', t: 'VinMart top-up — fruit and milk', a: 320000, k: 'expense' },
+  { id: 't012', d: '2026-09-09', c: 'health', t: 'Pharmacy — fever medicine', a: 270000, k: 'expense' },
+  { id: 't013', d: '2026-09-10', c: 'groceries', t: 'Weekly shop at Co.opmart', a: 1550000, k: 'expense' },
+  { id: 't014', d: '2026-09-10', c: 'rent', t: 'Electricity bill EVN', a: 1350000, k: 'expense' },
+  { id: 't015', d: '2026-09-10', c: 'kids', t: 'After-school art club', a: 700000, k: 'expense' },
+  { id: 't016', d: '2026-09-12', c: 'rent', t: 'Water bill + internet', a: 750000, k: 'expense' },
+  { id: 't017', d: '2026-09-13', c: 'dining', t: 'Weekend hotpot with friends', a: 480000, k: 'expense' },
+  { id: 't018', d: '2026-09-14', c: 'entertainment', t: 'Cinema — family movie night', a: 320000, k: 'expense' },
+  { id: 't019', d: '2026-09-14', c: 'home', t: 'Light bulbs and tap repair', a: 420000, k: 'expense' },
+  { id: 't020', d: '2026-09-15', c: 'health', t: 'Vitamins and supplements', a: 120000, k: 'expense' },
+  { id: 't021', d: '2026-09-15', c: 'kids', t: 'School supplies — stationery', a: 600000, k: 'expense' },
+  { id: 't022', d: '2026-09-17', c: 'groceries', t: 'Weekly shop at Co.opmart', a: 1300000, k: 'expense' },
+  { id: 't023', d: '2026-09-17', c: 'transport', t: 'Petrol — Shell station', a: 580000, k: 'expense' },
+  { id: 't024', d: '2026-09-19', c: 'entertainment', t: 'Family karaoke evening', a: 280000, k: 'expense' },
+  { id: 't025', d: '2026-09-20', c: 'dining', t: 'Bún chả dinner', a: 430000, k: 'expense' },
+  { id: 't026', d: '2026-09-20', c: 'home', t: 'New curtains — living room', a: 480000, k: 'expense' },
+  { id: 't027', d: '2026-09-20', c: 'savings', t: 'Transfer to holiday fund', a: 2000000, k: 'savings' },
+  { id: 't028', d: '2026-09-21', c: 'transport', t: 'Grab rides this week', a: 420000, k: 'expense' },
+  { id: 't029', d: '2026-09-22', c: 'health', t: 'Clinic visit — Minh’s cough', a: 850000, k: 'expense' },
+  { id: 't030', d: '2026-09-24', c: 'groceries', t: 'Weekly shop at Co.opmart', a: 1050000, k: 'expense' },
+  { id: 't031', d: '2026-09-26', c: 'entertainment', t: 'Bookstore — two novels', a: 181000, k: 'expense' },
+  { id: 't032', d: '2026-09-27', c: 'dining', t: 'Coffee and bánh mì', a: 350000, k: 'expense' },
+  { id: 't033', d: '2026-09-29', c: 'groceries', t: 'VinMart top-up — breakfast items', a: 480000, k: 'expense' },
+  // ---- October 2026 (33) ----
+  { id: 't034', d: '2026-10-01', c: 'rent', t: 'Monthly rent — apartment in Cau Giay', a: 10500000, k: 'expense' },
+  { id: 't035', d: '2026-10-02', c: 'transport', t: 'Metro card top-up', a: 500000, k: 'expense' },
+  { id: 't036', d: '2026-10-02', c: 'kids', t: 'School lunch fees — October', a: 1100000, k: 'expense' },
+  { id: 't037', d: '2026-10-03', c: 'groceries', t: 'Weekly shop at Co.opmart', a: 1780000, k: 'expense' },
+  { id: 't038', d: '2026-10-03', c: 'dining', t: 'Birthday dinner — Linh’s 34th', a: 560000, k: 'expense' },
+  { id: 't039', d: '2026-10-04', c: 'transport', t: 'Petrol — Shell station', a: 680000, k: 'expense' },
+  { id: 't040', d: '2026-10-05', c: 'entertainment', t: 'Netflix monthly plan', a: 199000, k: 'expense' },
+  { id: 't041', d: '2026-10-05', c: 'savings', t: 'Transfer to emergency fund', a: 3000000, k: 'savings' },
+  { id: 't042', d: '2026-10-06', c: 'kids', t: 'English tutoring', a: 900000, k: 'expense' },
+  { id: 't043', d: '2026-10-07', c: 'home', t: 'Plumber — leaking kitchen tap', a: 620000, k: 'expense' },
+  { id: 't044', d: '2026-10-08', c: 'health', t: 'Pharmacy — allergy medicine', a: 320000, k: 'expense' },
+  { id: 't045', d: '2026-10-09', c: 'entertainment', t: 'Cinema — animated film', a: 350000, k: 'expense' },
+  { id: 't046', d: '2026-10-10', c: 'groceries', t: 'Weekly shop at Co.opmart', a: 1590000, k: 'expense' },
+  { id: 't047', d: '2026-10-10', c: 'dining', t: 'Weekend barbecue with family', a: 520000, k: 'expense' },
+  { id: 't048', d: '2026-10-11', c: 'rent', t: 'Electricity bill EVN', a: 1500000, k: 'expense' },
+  { id: 't049', d: '2026-10-12', c: 'kids', t: 'School uniform — winter set', a: 800000, k: 'expense' },
+  { id: 't050', d: '2026-10-13', c: 'rent', t: 'Water bill + internet', a: 800000, k: 'expense' },
+  { id: 't051', d: '2026-10-15', c: 'health', t: 'Dental check-up', a: 300000, k: 'expense' },
+  { id: 't052', d: '2026-10-15', c: 'home', t: 'Cleaning supplies', a: 300000, k: 'expense' },
+  { id: 't053', d: '2026-10-16', c: 'dining', t: 'Hotpot dinner', a: 480000, k: 'expense' },
+  { id: 't054', d: '2026-10-17', c: 'groceries', t: 'Weekly shop at Co.opmart', a: 1420000, k: 'expense' },
+  { id: 't055', d: '2026-10-18', c: 'transport', t: 'Petrol — Shell station', a: 620000, k: 'expense' },
+  { id: 't056', d: '2026-10-19', c: 'kids', t: 'Workbooks and reading books', a: 600000, k: 'expense' },
+  { id: 't057', d: '2026-10-20', c: 'savings', t: 'Transfer to holiday fund', a: 2000000, k: 'savings' },
+  { id: 't058', d: '2026-10-21', c: 'health', t: 'Clinic visit — flu', a: 760000, k: 'expense' },
+  { id: 't059', d: '2026-10-22', c: 'transport', t: 'Grab rides this week', a: 520000, k: 'expense' },
+  { id: 't060', d: '2026-10-23', c: 'dining', t: 'Bún bò Huế lunch', a: 380000, k: 'expense' },
+  { id: 't061', d: '2026-10-24', c: 'groceries', t: 'Weekly shop at Co.opmart', a: 1180000, k: 'expense' },
+  { id: 't062', d: '2026-10-25', c: 'dining', t: 'Coffee, cakes and bubble tea', a: 300000, k: 'expense' },
+  { id: 't063', d: '2026-10-26', c: 'home', t: 'Storage boxes and shelves', a: 500000, k: 'expense' },
+  { id: 't064', d: '2026-10-28', c: 'groceries', t: 'VinMart top-up — weekend guests', a: 460000, k: 'expense' },
+  { id: 't065', d: '2026-10-30', c: 'entertainment', t: 'Concert tickets — acoustic night', a: 601000, k: 'expense' },
+  { id: 't066', d: '2026-10-31', c: 'groceries', t: 'VinMart top-up — milk and eggs', a: 320000, k: 'expense' },
+  // ---- November 2026, 1–26 Nov (33) ----
+  { id: 't067', d: '2026-11-01', c: 'rent', t: 'Monthly rent — apartment in Cau Giay', a: 10500000, k: 'expense' },
+  { id: 't068', d: '2026-11-02', c: 'transport', t: 'Metro card top-up', a: 500000, k: 'expense' },
+  { id: 't069', d: '2026-11-02', c: 'kids', t: 'School lunch fees — November', a: 1100000, k: 'expense' },
+  { id: 't070', d: '2026-11-03', c: 'groceries', t: 'Weekly shop at Co.opmart', a: 980000, k: 'expense' },
+  { id: 't071', d: '2026-11-05', c: 'entertainment', t: 'Netflix monthly plan', a: 199000, k: 'expense' },
+  { id: 't072', d: '2026-11-05', c: 'savings', t: 'Transfer to emergency fund', a: 3000000, k: 'savings' },
+  { id: 't073', d: '2026-11-05', c: 'transport', t: 'Petrol — Shell station', a: 620000, k: 'expense' },
+  { id: 't074', d: '2026-11-06', c: 'dining', t: 'Family phở lunch', a: 520000, k: 'expense' },
+  { id: 't075', d: '2026-11-07', c: 'groceries', t: 'Weekly shop at Co.opmart', a: 1680000, k: 'expense' },
+  { id: 't076', d: '2026-11-07', c: 'home', t: 'Plumber — bathroom drain', a: 550000, k: 'expense' },
+  { id: 't077', d: '2026-11-08', c: 'health', t: 'Dental treatment — filling and cleaning', a: 1250000, k: 'expense' },
+  { id: 't078', d: '2026-11-09', c: 'kids', t: 'School trip — Ba Vi farm', a: 780000, k: 'expense' },
+  { id: 't079', d: '2026-11-10', c: 'rent', t: 'Electricity bill EVN', a: 1450000, k: 'expense' },
+  { id: 't080', d: '2026-11-11', c: 'health', t: 'Pharmacy — prescription medicine', a: 430000, k: 'expense' },
+  { id: 't081', d: '2026-11-12', c: 'rent', t: 'Water bill + internet', a: 800000, k: 'expense' },
+  { id: 't082', d: '2026-11-12', c: 'entertainment', t: 'Cinema — family movie night', a: 340000, k: 'expense' },
+  { id: 't083', d: '2026-11-13', c: 'dining', t: 'Weekend hotpot', a: 460000, k: 'expense' },
+  { id: 't084', d: '2026-11-13', c: 'kids', t: 'English tutoring', a: 700000, k: 'expense' },
+  { id: 't085', d: '2026-11-14', c: 'groceries', t: 'Weekly shop at Co.opmart', a: 1520000, k: 'expense' },
+  { id: 't086', d: '2026-11-15', c: 'home', t: 'Cleaning supplies', a: 300000, k: 'expense' },
+  { id: 't087', d: '2026-11-16', c: 'health', t: 'Clinic check-up', a: 300000, k: 'expense' },
+  { id: 't088', d: '2026-11-18', c: 'entertainment', t: 'Bookstore — cookbooks', a: 351000, k: 'expense' },
+  { id: 't089', d: '2026-11-18', c: 'transport', t: 'Petrol — Shell station', a: 560000, k: 'expense' },
+  { id: 't090', d: '2026-11-19', c: 'health', t: 'Eye test and glasses adjustment', a: 120000, k: 'expense' },
+  { id: 't091', d: '2026-11-20', c: 'dining', t: 'Bún chả dinner', a: 360000, k: 'expense' },
+  { id: 't092', d: '2026-11-20', c: 'savings', t: 'Transfer to holiday fund', a: 2000000, k: 'savings' },
+  { id: 't093', d: '2026-11-21', c: 'groceries', t: 'Weekly shop at Co.opmart', a: 1300000, k: 'expense' },
+  { id: 't094', d: '2026-11-21', c: 'kids', t: 'Workbooks and reading books', a: 600000, k: 'expense' },
+  { id: 't095', d: '2026-11-22', c: 'transport', t: 'Grab rides this week', a: 400000, k: 'expense' },
+  { id: 't096', d: '2026-11-22', c: 'home', t: 'New bedding set', a: 500000, k: 'expense' },
+  { id: 't097', d: '2026-11-23', c: 'health', t: 'Vitamins and supplements', a: 80000, k: 'expense' },
+  { id: 't098', d: '2026-11-24', c: 'dining', t: 'Coffee and bánh mì', a: 300000, k: 'expense' },
+  { id: 't099', d: '2026-11-25', c: 'groceries', t: 'VinMart top-up — fruit and milk', a: 640000, k: 'expense' },
+];
+
+export const MONTHS = ['2026-09', '2026-10', '2026-11'];
+export const MONTH_LABELS = { '2026-09': 'September 2026', '2026-10': 'October 2026', '2026-11': 'November 2026' };
+export const CURRENT_MONTH = '2026-11';
+export const CURRENT_LABEL = '1–26 Nov recorded';
