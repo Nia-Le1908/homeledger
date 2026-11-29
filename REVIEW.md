@@ -1,91 +1,99 @@
-# HomeLedger — round 2 review
+# HomeLedger — review notes for the round-3 (final) entry
 
-## What changed vs round 1
-Round 1 lost (rank 3455/4675, 44.1%) with a dashboard of eight equal-weight KPI
-cards and no clear budget story. Round 2 recomposes the dashboard as a budget
-command center:
+A working household budget site for the Nguyen family (two adults + one child,
+Hanoi). Every figure on the site is a sum of the 99 seeded transactions in
+`app/data.js`, or of a local edit of them; edits are stored only in this
+browser (localStorage) and a "Reset demo data" link in the footer restores the
+seed. No network, no framework, no placeholder content.
 
-- One dominant verdict first: spent / budget / remaining for the selected month,
-  with a plan-vs-actual bar and "safe to spend per day" for the days left.
-- One plan-vs-actual module (8 categories, bar + % used + "₫X left" on every
-  row), then "Needs attention" (top 3 variances, linked to their budget), then
-  the 3 savings goals as a "Family priorities" strip, then the Sep/Oct/Nov
-  comparison, then the latest 5 transactions.
-- November is the selected month (latest), labelled "recorded spending, 1–26
-  Nov" — a partial month, never presented as a full month, never a Nov-vs-Oct
-  "fall" claim. Daily-rate comparisons say "daily averages only".
-- Reports page: 3 monthly totals with coverage, a category breakdown that sums
-  to the stated total, 3 computed insights with numbers + links, and an honest
-  scenario labelled "Scenario, not a forecast".
+## 30-second route tour
 
-## Reconciliation (numbers tie out)
-- 99 transactions, 33 per month, 1 Sep – 26 Nov 2026. November spending by
-  category: Groceries 6,300,000 + Rent & utilities 12,900,000 + Transport
-  2,050,000 + Dining out 1,950,000 + Health 900,000 + Entertainment 850,000 +
-  Kids & school 3,100,000 + Home 1,200,000 = **₫29,250,000**.
-- Monthly budget total (sum of the 8 limits): **₫32,200,000**. November:
-  spent 29,250,000, remaining **₫2,950,000**, **90.8%** used, 4 days left
-  (27–30 Nov) → **₫737,500/day** safe to spend.
-- October ran over the whole plan: spent 32,750,000 vs budget 32,200,000 =
-  **−₫550,000 (101.7%)**, driven by Dining out's ₫340,000 breach
-  (2,340,000 vs the 2,000,000 limit, 17% over).
-- Sep–Nov breakdown sums to the stated total: Rent & utilities 38,930,000 +
-  Groceries 20,270,000 + Kids & school 10,250,000 + Transport 6,850,000 +
-  Dining out 6,150,000 + Home 4,250,000 + Health 3,720,000 + Entertainment
-  2,980,000 = **₫93,400,000** = 31,400,000 (Sep) + 32,750,000 (Oct) +
-  29,250,000 (Nov).
-- Edit propagation (verified by the test suite): adding a ₫100,000 Dining out
-  lunch on 26 Nov moved November spent 29,250,000 → 29,350,000 on the
-  dashboard and survived a reload; editing it to ₫200,000 moved it to
-  29,450,000; deleting it restored 29,250,000. Editing Groceries' limit
-  7,000,000 → 6,500,000 moved the budget total 32,200,000 → 31,700,000 and
-  remaining 2,950,000 → 2,450,000, then restored. Adding ₫1,000,000 to the
-  Emergency fund moved it 62,000,000 → 63,000,000 and survived a reload.
+- **#/** Dashboard — "November plan": plan vs actual (net remaining across
+  category limits), a "What to do next" card for the worst category, a
+  two-item "Needs attention" list, a Sep/Oct/Nov comparison, the three goals
+  with remaining amounts, then the latest transactions.
+- **#/transactions** — the full ledger: month / category / type / search
+  filters with active chips, an add form that really adds, and visible Edit
+  and Delete on every row (delete asks first).
+- **#/budgets** — all nine monthly category limits with spent, left/over,
+  percentage used, progress bars and an "Edit limit" action on every row.
+  Over-limit rows sort first, then near-limit, then within limit.
+- **#/goals** — Emergency fund, Da Lat holiday, New washing machine, each
+  with target, saved, progress and a working "Add money" control.
+- **#/reports** — monthly trend, a like-for-like Oct/Nov strip, two decision
+  notes, a category breakdown that adds up to the stated total, and the
+  largest payments.
 
-## Verification (this session, headless Chromium, fresh profiles)
-- Interaction suite `~/workspace/makefun/r2-tools/test.mjs`: **29/29 checks
-  passed** — every route renders; month switcher; all filters (month,
-  category, type, search) incl. combined filters and the empty state; add /
-  edit / delete transaction; edit a budget limit; add money to a goal; reports
-  period switch; breakdown sums to the period total; zero console errors;
-  no NaN / Infinity / undefined text; no horizontal overflow at 1280px.
-- Phone check (390×844, all 5 routes): **5/5 passed** — no horizontal
-  overflow, all 5 nav links inside the viewport.
-- Packaging: `MAKEFUN_OUTPUT_DIR=out node main.ts` run twice →
-  `diff -r` **identical**; app/ 73,269 B in 7 files, index.html 1,996 B;
-  dossier.json 551,528 B; zero `http://` / `https://` / fetch / XHR /
-  WebSocket / eval / service-worker / cookie references in app/;
-  `node --check` clean on main.ts and serve.ts.
+## Data period and partial-month qualification
 
-## Bugs found and fixed during this session
-1. My design note said the monthly budget total was ₫33,200,000 — the 8
-   limits actually sum to ₫32,200,000. The app computed the right number all
-   along; the README and the test expectations were wrong, not the app.
-   (October being over the whole plan by ₫550,000 is the honest consequence.)
-2. Phone nav was a horizontally scrolling strip: the Reports link sat past
-   the 390px edge and was invisible in the phone screenshot. Changed to
-   wrap to two rows so all 5 links are visible.
-3. The SVG favicon's `xmlns` contains `http://www.w3.org/...` — a namespace
-   string, not a network fetch, but it is the only `http` string in app/.
-   Replaced with a PNG favicon (base64 data URI) so app/ has zero `http`
-   strings at all. (SVG without xmlns fails to load in Chrome — verified.)
+99 seeded transactions, 1 Sep – 26 Nov 2026 (33 per month). November is
+recorded 1–26 only and is labelled "1–26 Nov recorded" wherever it appears;
+September and October are full months. The like-for-like strip compares
+matching days 1–26 of October and November, never a full month against a
+partial one.
 
-## Screenshots
-- `screenshots/1-dashboard.jpg` — 1280×800, 101,201 B, dashboard (#/)
-- `screenshots/2-transactions.jpg` — 1280×800, 101,411 B, transactions
-- `screenshots/3-reports.jpg` — 1280×800, 111,188 B, reports
-- `screenshots/4-phone.jpg` — 390×844, 42,139 B, dashboard on a phone
-All four inspected full-size and as thumbnails; zero console errors on every
-capture; fresh browser profile per capture; no test residue in any shot.
+## Definitions
 
-## Visual verdict
-Round 2 is clearly better than round 1 in first impression and in budgeting
-clarity: the verdict bar answers "where do we stand?" in one glance, every
-plan row shows how much is left (not just a %), and the attention list names
-exactly what to do. The reports page shows its arithmetic instead of asserting
-it. The one honest caveat: the dashboard below the fold is long (plan rows +
-attention + goals + comparison + latest transactions), but the first fold
-carries the decision, and the rest is one scroll down.
+- **Spent** — the sum of the seeded transactions in a category and month.
+- **Remaining / left** — monthly limit minus spent; **over** — spent minus
+  limit, shown only when spent is above the limit.
+- **Variance** — spent minus limit for a category in a month.
+- **Near limit** — 90% or more of the limit used; never "on track", which
+  would imply a forecast.
+- **Goal progress** — saved divided by target; "to go" is target minus saved.
+- **Tracked outgoings** — the month's total including the Savings transfers;
+  the site says so wherever the total is shown.
+- **Savings** is money set aside, not spending. Meeting or passing its
+  monthly allocation is shown in green as "Allocation met" / "Above plan",
+  never as a red overspend, and the site never suggests cutting it.
 
-## Provenance
-99 seeded transactions · Sep–Nov 2026 · VND · edits stored only in this browser.
+## Cross-route actions (all verified working)
+
+- Dashboard "Review 5 transactions" opens `#/transactions` with November
+  and Health already selected (5 transactions · ₫2,180,000).
+- Dashboard "Edit category limit" opens `#/budgets` with the Health row's
+  editor open and focused.
+- Each "Needs attention" row has a "View transactions" link with the same
+  filtered behaviour.
+- The reports decision notes link to the filtered transaction lists they
+  describe.
+
+## The like-for-like comparison
+
+"Like-for-like · 1–26 Oct versus 1–26 Nov": October 1–26 ₫35,079,000,
+November 1–26 ₫35,190,000, +₫111,000 (+0.3%); the largest movement between
+the same two periods is Health, +₫800,000. Same transaction-inclusion rule
+as the reports total. This is not a forecast and does not pretend November
+is complete.
+
+## Screenshot manifest (all desktop 1280×800, JPEG)
+
+| File | Route | Shows |
+| --- | --- | --- |
+| 1-dashboard.jpg | `#/` | November plan: plan vs actual, What to do next (Health), Needs attention, Sep/Oct/Nov, goals strip |
+| 2-transactions.jpg | `#/transactions?month=2026-11&category=health` | Health · 1–26 Nov, 5 transactions · ₫2,180,000, add form, Edit/Delete |
+| 3-reports.jpg | `#/reports` | Trend chart, like-for-like strip, two decision notes, breakdown heading |
+| 4-budgets.jpg | `#/budgets` | Summary (5 · 3 · 1) and all nine category rows with Edit limit |
+
+## Verification actually rerun for round 3
+
+- Data reconciliation (`node tools/check.mjs`): 31 checks pass — 99
+  transactions, 33 per month, Sep ₫34,580,000 / Oct ₫36,460,000 /
+  Nov ₫35,190,000, limits ₫37,200,000, net remaining ₫2,010,000, counts
+  5 within / 3 near / 1 over, featured category Health over by ₫680,000
+  (₫2,180,000 vs ₫1,500,000, 5 transactions), like-for-like
+  +₫111,000 (+0.3%), largest Sep→Oct move Dining out +₫460,000 (+25.8%).
+- Interaction suite (`node tools/test.mjs`, headless Chromium): 65 checks
+  pass — every route, add/edit/delete transaction, budget-limit edit,
+  goal contributions, all filters (month, category, type, search), empty
+  state, the dashboard's two cross-route links, the reports month
+  switcher, persistence across reload, clean-state reset (goals return to
+  ₫62,000,000/₫100,000,000, ₫14,500,000/₫25,000,000,
+  ₫8,400,000/₫12,000,000), zero console errors, zero page errors,
+  zero failed requests. Budgets spent sums to the November total and the
+  reports breakdown sums to the same total (both ₫35,190,000).
+- Packaging: `MAKEFUN_OUTPUT_DIR=out node main.ts` run twice produces
+  byte-identical output (`diff -r` clean). No external references in
+  `app/` (no http/https URLs, fetch, XHR, WebSocket, eval, new Function,
+  service worker or cookies). Screenshots are genuine fresh renders from a
+  clean browser profile, 1280×800, each under 256 KiB.
